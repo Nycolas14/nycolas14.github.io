@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nycolas Vieira</title>
+    <meta
+      name="description"
+      content="Portfólio de Nycolas Vieira, estudante de Engenharia de Software na UMC. Programa em Python, Java, JavaScript e SQL e busca vaga de desenvolvedor de software."
+    />
+    <meta name="theme-color" content="#121212" />
+    <!-- Prévia do link no LinkedIn e no WhatsApp. Se o endereço do site mudar, troque aqui também. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://nycolas14.github.io/" />
+    <meta property="og:title" content="Nycolas Vieira, portfólio" />
+    <meta property="og:description" content="Estudante de Engenharia de Software na UMC. Busco vaga de desenvolvedor de software." />
+    <meta property="og:image" content="https://nycolas14.github.io/previa.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script>
+      // O site abre no escuro. Se a pessoa trocar no botão, a escolha dela fica guardada.
+      (() => {
+        let saved = null;
+        try {
+          saved = localStorage.getItem("tema");
+        } catch {
+          /* sem armazenamento */
+        }
+        document.documentElement.dataset.mode = saved || "dark";
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#projetos">Pular para o conteúdo</a>
+
+    <nav aria-label="Principal">
+      <div class="in">
+        <div class="links">
+          <a href="#projetos">Projetos</a>
+          <a href="#experiencia">Experiências</a>
+          <a href="#sobre">Sobre</a>
+          <a href="#formacao">Formação</a>
+          <a href="#contato">Contato</a>
+        </div>
+        <button type="button" id="mode" aria-label="Modo escuro" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+            <path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            <g class="sun">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" />
+            </g>
+          </svg>
+        </button>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" id="pt" aria-pressed="true" aria-label="PT, português">PT</button>
+          <button type="button" id="en" aria-pressed="false" aria-label="EN, English">EN</button>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <header class="hero">
+        <div class="in">
+          <div class="lead-col">
+            <h1>Nycolas Vieira</h1>
+            <div class="intro">
+              <p class="goal">Busco vaga de desenvolvedor de software</p>
+              <div class="pitch">
+                <p>
+                  Estou cursando Engenharia de Software na UMC e programo em Python, Java, JavaScript e SQL. Por mais de um ano, programei sistemas de
+                  visão computacional na indústria. Moro em Suzano, SP.
+                </p>
+                <div class="row">
+                  <a class="btn cv" href="curriculo.pdf" download="Curriculo_Nycolas_Vieira.pdf">Baixar currículo</a>
+                  <a class="btn alt" href="https://github.com/Nycolas14" target="_blank" rel="noopener">Ver GitHub</a>
+                  <a class="btn alt" href="https://www.linkedin.com/in/nycolas-vieira-55821533a/" target="_blank" rel="noopener">Ver LinkedIn</a>
+                </div>
+                <p class="cvmsg" role="status"></p>
+              </div>
+            </div>
+          </div>
+          <div class="cloud">
+            <canvas id="cloud" role="img"></canvas>
+            <p id="cloudcap"></p>
+            <div class="shapes">
+              <div id="shapes" role="group"></div>
+              <button type="button" id="still">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path class="on" d="M8 5v14M16 5v14" />
+                  <path class="off" d="M8 5l11 7-11 7z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="tec">
+        <div class="in">
+          <h2>Tecnologias</h2>
+          <div class="tech">
+            <div>
+              <h3>Front-end</h3>
+              <div class="tags">
+                <span>JavaScript</span>
+                <span>HTML</span>
+                <span>CSS</span>
+              </div>
+            </div>
+            <div>
+              <h3>Back-end</h3>
+              <div class="tags"><span>Python</span> <span>Java</span></div>
+            </div>
+            <div>
+              <h3>Banco de dados</h3>
+              <div class="tags">
+                <span>SQL</span>
+                <span>MySQL</span>
+                <span>Modelagem de dados</span>
+              </div>
+            </div>
+            <div>
+              <h3>Engenharia de software</h3>
+              <div class="tags">
+                <span>Requisitos</span>
+                <span>UML</span>
+                <span>Casos de teste</span>
+                <span>Testes funcionais</span>
+              </div>
+            </div>
+            <div>
+              <h3>Ferramentas e métodos</h3>
+              <div class="tags">
+                <span>Git</span>
+                <span>GitHub</span>
+                <span>Vercel</span>
+                <span>Trello</span>
+                <span>Scrum</span>
+                <span>Lean</span>
+                <span>XP</span>
+                <span>MoSCoW</span>
+              </div>
+            </div>
+            <div>
+              <h3>Visão computacional e dados</h3>
+              <div class="tags">
+                <span>Cognex 2D</span>
+                <span>Cognex 3D</span>
+                <span>In-Sight Vision Suite</span>
+                <span>OpenCV</span>
+                <span>Power BI</span>
+                <span>Excel</span>
+                <span>IA generativa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projetos">
+        <div class="in">
+          <h2>Projetos</h2>
+          <article class="pj" id="gamevault">
+            <div class="body">
+              <h3>GameVault</h3>
+              <p class="lead">Sistema web para gerenciar uma biblioteca de jogos.</p>
+              <p>Projeto da faculdade, feito em equipe.</p>
+              <ul class="pts">
+                <li>Iniciei o projeto com um protótipo em HTML, CSS e JavaScript, com cadastro, edição, exclusão, busca e filtros.</li>
+                <li>Participei da remodelagem para um sistema em Java, JSP e MySQL, com login, CRUD e arquitetura MVC.</li>
+              </ul>
+              <div class="tags">
+                <span>Java</span>
+                <span>JSP</span>
+                <span>MySQL</span>
+                <span>MVC</span>
+                <span>JavaScript</span>
+                <span>HTML</span>
+                <span>CSS</span>
+              </div>
+              <div class="row"><button type="button" class="btn prototype">Testar o protótipo</button></div>
+            </div>
+            <figure>
+              <button type="button" class="shot prototype" aria-label="Abrir o protótipo do GameVault">
+                <img
+                  src="gamevault.webp"
+                  width="1440"
+                  height="900"
+                  loading="lazy"
+                  alt="Tela do GameVault com a lista de jogos: plataforma, horas jogadas, nota e status de cada um"
+                />
+              </button>
+              <figcaption>Protótipo em HTML, CSS e JavaScript, com jogos de exemplo.</figcaption>
+            </figure>
+          </article>
+          <article class="case" id="uniai">
+            <div class="top">
+              <div>
+                <h3><img src="uniai.png" width="160" height="156" alt="" />Uni.A.I.</h3>
+                <p class="lead">Aplicativo que ajuda estudantes a organizar prazos, grupos e estudos em um só lugar.</p>
+              </div>
+              <div class="body">
+                <p>
+                  Projeto da faculdade feito em equipe de 5 e apresentado no 4º UMC Summit, na categoria Inovação, com o título “Inteligência
+                  Artificial para Organização, Colaboração e Bem-Estar na Rotina de Estudos”.
+                </p>
+                <div class="tags">
+                  <span>Flutter</span>
+                  <span>Dart</span>
+                  <span>SQLite</span>
+                  <span>Android</span>
+                  <span>iOS</span>
+                </div>
+                <div class="row">
+                  <a class="btn" href="https://github.com/Nycolas14/uni-ai-umc" target="_blank" rel="noopener">Ver código no GitHub</a>
+                </div>
+              </div>
+            </div>
+            <dl class="nums">
+              <div>
+                <dt>módulos</dt>
+                <dd>12</dd>
+              </div>
+              <div>
+                <dt>testes automatizados</dt>
+                <dd>39</dd>
+              </div>
+              <div>
+                <dt>pull requests integrados</dt>
+                <dd>14</dd>
+              </div>
+            </dl>
+            <div class="entry sub">
+              <h4 class="side">Meu papel: analista de sistemas</h4>
+              <div class="body">
+                <ul class="pts">
+                  <li>Levantei requisitos funcionais e não funcionais, com segurança e LGPD, e consolidei o documento de requisitos.</li>
+                  <li>Modelei o sistema em UML e documentei a proposta da API de autenticação e dos endpoints (FastAPI, MySQL).</li>
+                  <li>Escrevi casos de teste e executei testes de login, cadastro, atividades, calendário e lembretes.</li>
+                  <li>Atuei com Scrum, Lean e XP em 2 sprints, com 10 histórias de usuário priorizadas por MoSCoW.</li>
+                  <li>Participei da apresentação e produzi e editei o vídeo do projeto.</li>
+                </ul>
+                <p class="grey">Equipe de 5, com Bianca Gonçalves, Henrique Mendonça, Rafaella Cardoso e Rodrigo Poyatos.</p>
+              </div>
+            </div>
+            <div class="tabbar" role="tablist" aria-label="Detalhes da Uni.A.I.">
+              <button type="button" role="tab" id="tab-demo" aria-controls="panel-demo" aria-selected="true">Demonstração</button>
+              <button type="button" role="tab" id="tab-research" aria-controls="panel-research" aria-selected="false">Pesquisa</button>
+              <button type="button" role="tab" id="tab-features" aria-controls="panel-features" aria-selected="false">Funcionalidades</button>
+              <button type="button" role="tab" id="tab-planning" aria-controls="panel-planning" aria-selected="false">Planejamento</button>
+              <button type="button" role="tab" id="tab-architecture" aria-controls="panel-architecture" aria-selected="false">Arquitetura</button>
+              <button type="button" role="tab" id="tab-lessons" aria-controls="panel-lessons" aria-selected="false">Aprendizados</button>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-demo" aria-labelledby="tab-demo">
+              <div class="demo try">
+                <div class="phone">
+                  <p class="bar">Uni.A.I.</p>
+                  <div id="chat" role="status"></div>
+                  <div id="asks"></div>
+                </div>
+                <div class="say">
+                  <h4>Experimente as regras do aplicativo</h4>
+                  <p id="msg" role="status"></p>
+                  <div id="week"></div>
+                  <button type="button" class="btn alt" id="clear">Limpar semana</button>
+                  <p class="note">
+                    Toque nos dias para adicionar atividades e depois pergunte ao assistente. Demonstração com atividades de exemplo; as regras são as
+                    do código do projeto, sem IA generativa.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-research" aria-labelledby="tab-research">
+              <div class="entry sub">
+                <h4 class="side">Problema</h4>
+                <div class="body">
+                  <p>
+                    Os prazos da faculdade ficam espalhados em várias plataformas. Isso dificulta o planejamento e acumula tarefas na mesma semana.
+                  </p>
+                  <p><b>Pesquisa da equipe com 37 estudantes</b></p>
+                  <ul class="poll">
+                    <li>
+                      <b>78,4%</b>
+                      <span>têm dificuldade de conciliar os estudos com outras responsabilidades</span>
+                      <i style="width: 78.4%"></i>
+                    </li>
+                    <li>
+                      <b>59,5%</b>
+                      <span>deixam atividades para a última hora</span>
+                      <i style="width: 59.5%"></i>
+                    </li>
+                    <li>
+                      <b>57%</b>
+                      <span>não têm um método de organização</span>
+                      <i style="width: 57%"></i>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-features" aria-labelledby="tab-features">
+              <div class="entry sub">
+                <h4 class="side">Funcionalidades</h4>
+                <div class="body">
+                  <dl class="feats">
+                    <div>
+                      <dt>Calendário</dt>
+                      <dd>Atividades com data, hora, duração, prioridade e lembrete.</dd>
+                    </div>
+                    <div>
+                      <dt>Assistente de estudos</dt>
+                      <dd>Responde o que vence na semana, monta o plano do dia e guarda o histórico.</dd>
+                    </div>
+                    <div>
+                      <dt>Alerta de sobrecarga</dt>
+                      <dd>Avisa quando a semana passa de três atividades.</dd>
+                    </div>
+                    <div>
+                      <dt>Grupos de estudo</dt>
+                      <dd>Criação de grupos, detalhes e materiais.</dd>
+                    </div>
+                    <div>
+                      <dt>Cadastro e login</dt>
+                      <dd>Sessão mantida entre aberturas, com telas internas protegidas por login.</dd>
+                    </div>
+                    <div>
+                      <dt>Notificações</dt>
+                      <dd>Preferências de lembretes que continuam salvas ao reiniciar o app.</dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-planning" aria-labelledby="tab-planning">
+              <div class="entry sub">
+                <h4 class="side">Planejamento</h4>
+                <div class="body">
+                  <p>
+                    Quatro semanas de projeto, com 10 histórias de usuário divididas em duas sprints e acompanhadas em um quadro Kanban no Trello.
+                  </p>
+                  <div class="plan">
+                    <div>
+                      <h5>Sprint 1</h5>
+                      <p class="grey">Semanas 1 e 2</p>
+                      <ul>
+                        <li>Refinamento de requisitos</li>
+                        <li>Priorização do backlog</li>
+                        <li>Configuração do ambiente</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h5>Sprint 2</h5>
+                      <p class="grey">Semanas 3 e 4</p>
+                      <ul>
+                        <li>Prototipação das interfaces</li>
+                        <li>Desenvolvimento das funcionalidades</li>
+                        <li>Testes e revisões de código</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <h5>Prioridades definidas com MoSCoW</h5>
+                  <dl class="moscow">
+                    <div>
+                      <dt>Obrigatório</dt>
+                      <dd>Cadastro e login, atividades, calendário, planejamento e lembretes</dd>
+                    </div>
+                    <div>
+                      <dt>Importante</dt>
+                      <dd>Grupos, documentos e chatbot</dd>
+                    </div>
+                    <div>
+                      <dt>Desejável</dt>
+                      <dd>Professores e alerta de sobrecarga</dd>
+                    </div>
+                  </dl>
+                  <p>
+                    Uma tarefa só era considerada pronta depois de atender aos requisitos, ser testada, ter o código revisado, a documentação
+                    atualizada e a aprovação do Product Owner.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-architecture" aria-labelledby="tab-architecture">
+              <div class="entry sub">
+                <h4 class="side">Arquitetura</h4>
+                <div class="body">
+                  <ol class="flow">
+                    <li><b>Interface</b> <span>Páginas e componentes em Flutter.</span></li>
+                    <li><b>Controle</b> <span>Um controlador por funcionalidade, com provider.</span></li>
+                    <li><b>Regras</b> <span>Lógica em Dart puro, separada da tela e testada.</span></li>
+                    <li><b>Dados</b> <span>Repositórios com SQLite e preferências locais.</span></li>
+                  </ol>
+                  <p>O código é dividido por funcionalidade: cada módulo tem a própria tela, as próprias regras e os próprios dados.</p>
+                </div>
+              </div>
+            </div>
+            <div class="panel" role="tabpanel" id="panel-lessons" aria-labelledby="tab-lessons">
+              <div class="entry sub">
+                <h4 class="side">O que a equipe aprendeu</h4>
+                <div class="body">
+                  <p>
+                    A comunicação sobre o andamento das tarefas foi a principal dificuldade. A equipe passou a fazer reuniões diárias, atualizar o
+                    Kanban todo dia e focar nas funcionalidades essenciais.
+                  </p>
+                </div>
+              </div>
+              <div class="entry sub">
+                <h4 class="side">Próximos passos</h4>
+                <div class="body">
+                  <p>Separar os dados por usuário, salvar os módulos que ainda usam dados de demonstração e integrar um serviço de IA real.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="pj">
+            <h3>Automação com Python e IA</h3>
+            <div class="body">
+              <ul class="pts">
+                <li>Protótipos que automatizam tarefas repetitivas no computador, com reconhecimento de imagens na tela.</li>
+                <li>Protótipo de assistente com IA generativa.</li>
+              </ul>
+              <div class="tags">
+                <span>Python</span>
+                <span>OpenCV</span>
+                <span>PyAutoGUI</span>
+                <span>IA generativa</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="experiencia">
+        <div class="in">
+          <h2>Experiências</h2>
+          <article>
+            <div class="entry">
+              <div class="side"><p>Jan/2025 a mai/2026</p></div>
+              <div class="body">
+                <h3>IBAR, visão industrial com câmeras Cognex 2D e 3D</h3>
+                <p class="post">
+                  <b>Classificador</b>
+                  <span>Visão computacional e qualidade</span>
+                  <span>Indústrias Brasileiras de Artigos Refratários</span>
+                </p>
+                <ul class="pts">
+                  <li>Configurei e programei inspeções automáticas de qualidade em sistemas Cognex, com câmeras 2D e 3D.</li>
+                  <li>Trabalhei com um sistema que media as peças por imagem e gravava os dados direto no banco da empresa.</li>
+                  <li>Desenvolvi projetos que conectavam as inspeções ao fluxo de automação.</li>
+                  <li>Monitorei os sistemas em produção e corrigi falhas para minimizar paradas de linha.</li>
+                  <li>Ajustei iluminação, ferramentas de detecção e critérios de aprovação para reduzir falsos rejeitos.</li>
+                  <li>Classifiquei produtos conforme padrões de qualidade, gerando dados para decisões do controle de qualidade.</li>
+                </ul>
+                <div class="tags">
+                  <span>Cognex 2D</span>
+                  <span>Cognex 3D</span>
+                  <span>In-Sight Vision Suite</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="sobre">
+        <div class="in">
+          <h2>Sobre mim</h2>
+          <p class="lead">
+            Comecei na eletromecânica, pelo SENAI, e programei inspeções com câmeras em linha de produção. Hoje estou cursando Engenharia de Software
+            na UMC e quero crescer como desenvolvedor de software.
+          </p>
+
+          <div class="path">
+            <h2>Trajetória</h2>
+            <div class="chart">
+              <div class="years">
+                <span>2023</span>
+                <span>2024</span>
+                <span>2025</span>
+                <span>2026</span>
+                <span>2027</span>
+                <span>2028</span>
+              </div>
+              <div class="lane" style="--l: 0%; --w: 33.33%; --c: var(--soft)">
+                <p><b>SENAI</b> <span>Técnico em Eletromecânica, 2 anos</span></p>
+                <i></i>
+              </div>
+              <div class="lane" style="--l: 33.33%; --w: 23.61%; --c: var(--grey)">
+                <p><b>IBAR</b> <span>Visão computacional e qualidade</span></p>
+                <i></i>
+              </div>
+              <div class="lane" style="--l: 33.33%; --w: 66.67%; --c: var(--ink)">
+                <p><b>UMC</b> <span>Engenharia de Software, até dez/2028</span></p>
+                <i></i>
+              </div>
+              <div class="lane end" style="--l: 61.11%; --w: 5.56%; --c: var(--ink)">
+                <p><b>Uni.A.I.</b> <span>Apresentado no UMC Summit</span></p>
+                <i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="formacao">
+        <div class="in">
+          <h2>Formação</h2>
+          <div class="entry">
+            <p class="side">Jan/2025 a dez/2028 (previsão), 5º semestre em 2027</p>
+            <div>
+              <h3>Bacharelado em Engenharia de Software</h3>
+              <p class="grey">Universidade de Mogi das Cruzes (UMC)</p>
+            </div>
+          </div>
+          <div class="entry">
+            <p class="side">Jan/2023 a dez/2024</p>
+            <div>
+              <h3>Técnico em Eletromecânica</h3>
+              <p class="grey">SENAI</p>
+            </div>
+          </div>
+          <div class="entry">
+            <h3 class="side">Cursos</h3>
+            <dl class="cols">
+              <div>
+                <dt>FIAP</dt>
+                <dd>Engenharia de Software, Java, Big Data e Cybersecurity</dd>
+              </div>
+              <div>
+                <dt>Alura</dt>
+                <dd>Python, MySQL e Excel</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="entry">
+            <h3 class="side">Idiomas</h3>
+            <dl class="cols">
+              <div>
+                <dt>Português</dt>
+                <dd>Nativo</dd>
+              </div>
+              <div>
+                <dt>Inglês</dt>
+                <dd>Intermediário</dd>
+              </div>
+              <div>
+                <dt>Espanhol</dt>
+                <dd>Intermediário</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="contato">
+        <div class="in">
+          <div class="talk">
+            <h2>Vamos conversar</h2>
+            <p>Busco vaga de desenvolvedor de software. Escreva por aqui ou me chame no LinkedIn.</p>
+            <a class="mail" href="mailto:nycolas.vieira1405@gmail.com">nycolas.vieira1405@gmail.com</a>
+            <div class="row">
+              <a class="btn alt" id="email" href="mailto:nycolas.vieira1405@gmail.com">Enviar e-mail</a>
+              <a class="btn alt" href="https://www.linkedin.com/in/nycolas-vieira-55821533a/" target="_blank" rel="noopener">Falar no LinkedIn</a>
+              <a class="btn alt cv" href="curriculo.pdf" download="Curriculo_Nycolas_Vieira.pdf">Baixar currículo</a>
+              <a class="btn alt" href="https://github.com/Nycolas14" target="_blank" rel="noopener">Ver GitHub</a>
+            </div>
+            <p class="cvmsg" role="status"></p>
+          </div>
+          <form id="formcontato" action="mailto:nycolas.vieira1405@gmail.com" method="post" enctype="text/plain" novalidate>
+            <label>Seu nome<input id="campo-nome" name="nome" autocomplete="name" maxlength="80" required minlength="2" /></label>
+            <label>Seu e-mail<input id="campo-email" name="email" type="email" autocomplete="email" maxlength="254" required /></label>
+            <label>Mensagem<textarea id="campo-mensagem" name="mensagem" rows="4" maxlength="2000" required minlength="10"></textarea></label>
+            <input class="trap" id="campo-site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button type="submit" class="btn">Enviar mensagem</button>
+            <p id="msgstatus" role="status"></p>
+            <p class="note">Uso seus dados só para responder você.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer><div class="in">Nycolas Vieira, Suzano, SP</div></footer>
+
+    <dialog id="prototype" aria-labelledby="prototype-title">
+      <div class="bar"><b id="prototype-title">GameVault, protótipo</b><button type="button" class="btn alt">Fechar</button></div>
+      <iframe data-src="gamevault.html" title="GameVault, protótipo" sandbox="allow-scripts"></iframe>
+    </dialog>
+
+    <script src="traducao.js"></script>
+    <script src="app.js"></script>
+    <script src="logo-uniai.js"></script>
+    <script src="nuvem.js"></script>
+  </body>
+</html>

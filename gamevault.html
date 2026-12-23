@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GameVault, protótipo</title>
+<meta name="robots" content="noindex">
+<!--
+  GameVault: primeira versão do projeto, um protótipo em HTML, CSS e JavaScript.
+  O sistema final foi refeito pela equipe em Java, JSP e MySQL.
+  Aqui os dados ficam só no navegador (localStorage), no papel que o banco faz no sistema final.
+-->
+<style>
+/* ── Design tokens ── */
+:root {
+  --bg:        #0F0F13;
+  --surface:   #17171F;
+  --surface2:  #1E1E2A;
+  --border:    #2A2A3A;
+  --accent:    #7C3AED;
+  --accent2:   #AF86FF;
+  --green:     #22C55E;
+  --yellow:    #EAB308;
+  --red:       #EF4444;
+  --text:      #E8E8F0;
+  --muted:     #9292AC;
+  --font:      'Inter', system-ui, sans-serif;
+  --mono:      'JetBrains Mono', monospace;
+  box-sizing: border-box;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--accent2);
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--green); }
+.header-stats {
+  display: flex;
+  gap: 20px;
+}
+.stat-pill {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.stat-pill strong { color: var(--text); }
+
+/* ── Layout ── */
+.shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── Sidebar ── */
+aside {
+  width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.aside-section {
+  padding: 4px 16px 8px;
+}
+.aside-label {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 0 4px 6px;
+  display: block;
+}
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  text-align: left;
+}
+.nav-btn:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: rgba(124,58,237,.18); color: var(--accent2); }
+.nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+/* ── Main ── */
+main {
+  flex: 1;
+  padding: 28px;
+  overflow-y: auto;
+}
+
+/* ── Views ── */
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── Page heading ── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+.page-subtitle { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity .15s, transform .1s;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { opacity: .85; }
+.btn-danger  { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+.btn-danger:hover { background: rgba(239,68,68,.25); }
+.btn-ghost   { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+/* ── Search bar ── */
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.input-wrap { position: relative; flex: 1; min-width: 200px; }
+.input-wrap input {
+  width: 100%;
+  padding: 9px 12px 9px 36px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s;
+}
+.input-wrap input:focus { border-color: var(--accent); }
+.input-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+}
+.select-filter {
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  cursor: pointer;
+}
+.select-filter:focus { border-color: var(--accent); }
+
+/* ── Table ── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead { background: var(--surface2); }
+th {
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--muted);
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  font-weight: 400;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr { transition: background .12s; }
+tbody tr:hover { background: var(--surface2); }
+
+.game-name { font-weight: 600; font-size: 13px; }
+.game-genre { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.platform-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: var(--mono);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.hours-cell {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent2);
+}
+
+.rating-stars { color: var(--yellow); font-size: 13px; }
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.status-zerado   { background: rgba(34,197,94,.15); color: var(--green); border: 1px solid rgba(34,197,94,.3); }
+.status-jogando  { background: rgba(124,58,237,.15); color: var(--accent2); border: 1px solid rgba(124,58,237,.3); }
+.status-pausado  { background: rgba(234,179,8,.15); color: var(--yellow); border: 1px solid rgba(234,179,8,.3); }
+.status-wishlist { background: rgba(107,107,133,.15); color: var(--muted); border: 1px solid rgba(107,107,133,.3); }
+
+.platina-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: rgba(159,103,255,.15);
+  color: var(--accent2);
+  border: 1px solid rgba(159,103,255,.3);
+}
+
+.fav-star { background: none; border: 0; padding: 4px; line-height: 1; color: var(--yellow); font-size: 16px; cursor: pointer; }
+.fav-star.off { color: var(--muted); }
+
+.actions { display: flex; gap: 6px; }
+
+/* ── Form modal ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 660px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 16px; font-weight: 600; }
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Form ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-full { grid-column: 1 / -1; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label {
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--muted);
+  letter-spacing: .5px;
+}
+.form-input, .form-select, .form-textarea {
+  padding: 9px 12px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-textarea { resize: vertical; min-height: 70px; }
+.form-checkbox-wrap {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+.check-label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+.check-label input { accent-color: var(--accent); width: 15px; height: 15px; }
+
+/* ── Dashboard cards ── */
+.dash-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 28px; }
+.dash-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.dash-card-value {
+  font-size: 32px;
+  font-weight: 700;
+  font-family: var(--mono);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.dash-card-label { font-size: 12px; color: var(--muted); }
+
+/* ── Confirm dialog ── */
+.confirm-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.75);
+  z-index: 300;
+  align-items: center;
+  justify-content: center;
+}
+.confirm-overlay.open { display: flex; }
+.confirm-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  max-width: 380px;
+  width: 90%;
+  text-align: center;
+}
+.confirm-icon { font-size: 36px; margin-bottom: 12px; }
+.confirm-msg { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.confirm-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+.confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* ── Toast ── */
+.toast-area { position: fixed; bottom: 24px; right: 24px; z-index: 400; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--green);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 13px;
+  min-width: 220px;
+  animation: slideIn .2s ease;
+}
+.toast.error { border-left-color: var(--red); }
+@keyframes slideIn { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-msg { font-size: 15px; color: var(--text); margin-bottom: 6px; font-weight: 500; }
+.empty-sub { font-size: 13px; }
+
+:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* ── Responsive ── */
+@media (max-width: 780px) {
+  .shell { flex-direction: column; }
+  aside { width: auto; flex-direction: row; gap: 4px; padding: 8px 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+  .aside-section { display: flex; gap: 4px; padding: 0; }
+  .aside-label { display: none; }
+  .nav-btn { width: auto; min-height: 44px; white-space: nowrap; }
+  header { padding: 0 16px; }
+  .header-stats { gap: 12px; }
+  .table-wrap { overflow-x: auto; }
+  table { min-width: 760px; }
+  .page-header { gap: 12px; }
+  .modal-header, .modal-body, .modal-footer { padding-left: 16px; padding-right: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .dash-grid { grid-template-columns: repeat(2,1fr); }
+  main { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h1 class="logo">Game<span>Vault</span></h1>
+  <div class="header-stats">
+    <span class="stat-pill">Total <strong id="h-total">0</strong></span>
+    <span class="stat-pill">Zerados <strong id="h-zerados">0</strong></span>
+    <span class="stat-pill">Horas <strong id="h-horas">0h</strong></span>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside>
+    <div class="aside-section">
+      <span class="aside-label">Menu</span>
+      <button class="nav-btn active" onclick="navigate('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+      <button class="nav-btn" onclick="navigate('lista')">
+        <span class="nav-icon">🎮</span> Minha Biblioteca
+      </button>
+      <button class="nav-btn" onclick="navigate('favoritos')">
+        <span class="nav-icon">⭐</span> Favoritos
+      </button>
+      <button class="nav-btn" onclick="navigate('platinas')">
+        <span class="nav-icon">🏆</span> Platinas
+      </button>
+    </div>
+    <div class="aside-section">
+      <span class="aside-label">Filtros Rápidos</span>
+      <button class="nav-btn" onclick="filtroRapido('status','zerado')"><span class="nav-icon">✅</span> Zerados</button>
+      <button class="nav-btn" onclick="filtroRapido('status','jogando')"><span class="nav-icon">▶️</span> Jogando</button>
+      <button class="nav-btn" onclick="filtroRapido('status','pausado')"><span class="nav-icon">⏸️</span> Pausados</button>
+      <button class="nav-btn" onclick="filtroRapido('status','wishlist')"><span class="nav-icon">🛒</span> Wishlist</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- DASHBOARD VIEW -->
+    <div class="view active" id="view-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-subtitle">Visão geral da sua biblioteca</div>
+        </div>
+        <button class="btn btn-primary" onclick="abrirModal()">+ Adicionar Jogo</button>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-card">
+          <div class="dash-card-value" id="d-total" style="color:var(--accent2)">0</div>
+          <div class="dash-card-label">Jogos na biblioteca</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-value" id="d-zerados" style="color:var(--green)">0</div>
+          <div class="dash-card-label">Jogos zerados</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-value" id="d-jogando" style="color:var(--accent)">0</div>
+          <div class="dash-card-label">Jogando agora</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-value" id="d-platinas" style="color:var(--yellow)">0</div>
+          <div class="dash-card-label">Platinas / 100%</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-value" id="d-horas" style="color:var(--text)">0</div>
+          <div class="dash-card-label">Horas totais</div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-value" id="d-favs" style="color:var(--yellow)">0</div>
+          <div class="dash-card-label">Favoritos</div>
+        </div>
+      </div>
+
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;">
+        <div style="font-size:13px;font-weight:600;margin-bottom:16px;color:var(--muted);font-family:var(--mono);letter-spacing:.8px;text-transform:uppercase;font-size:11px;">Adicionados Recentemente</div>
+        <div id="dash-recentes"></div>
+      </div>
+    </div>
+
+    <!-- LISTA VIEW -->
+    <div class="view" id="view-lista">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Biblioteca</div>
+          <div class="page-subtitle" id="lista-count">0 jogos</div>
+        </div>
+        <button class="btn btn-primary" onclick="abrirModal()">+ Adicionar Jogo</button>
+      </div>
+
+      <div class="search-bar">
+        <div class="input-wrap">
+          <span class="input-icon">🔍</span>
+          <input type="text" id="search-input" aria-label="Buscar" placeholder="Buscar por nome, gênero, desenvolvedor…" oninput="renderTabela()">
+        </div>
+        <select class="select-filter" id="filter-status" aria-label="Filtrar por status" onchange="renderTabela()">
+          <option value="">Todos os status</option>
+          <option value="jogando">Jogando</option>
+          <option value="zerado">Zerado</option>
+          <option value="pausado">Pausado</option>
+          <option value="wishlist">Wishlist</option>
+        </select>
+        <select class="select-filter" id="filter-plataforma" aria-label="Filtrar por plataforma" onchange="renderTabela()">
+          <option value="">Todas as plataformas</option>
+          <option value="PC">PC</option>
+          <option value="PS5">PS5</option>
+          <option value="PS4">PS4</option>
+          <option value="Xbox">Xbox</option>
+          <option value="Nintendo Switch">Nintendo Switch</option>
+          <option value="Mobile">Mobile</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>★</th>
+              <th>Jogo</th>
+              <th>Plataforma</th>
+              <th>Horas</th>
+              <th>Nota</th>
+              <th>Status</th>
+              <th>Platina</th>
+              <th>Ano</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="tabela-body"></tbody>
+        </table>
+        <div id="tabela-empty" class="empty-state" style="display:none">
+          <div class="empty-icon">🎮</div>
+          <div class="empty-msg">Nenhum jogo encontrado</div>
+          <div class="empty-sub">Tente ajustar os filtros ou adicione um novo jogo.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAVORITOS VIEW -->
+    <div class="view" id="view-favoritos">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Favoritos</div>
+          <div class="page-subtitle">Seus jogos marcados com estrela</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jogo</th>
+              <th>Plataforma</th>
+              <th>Horas</th>
+              <th>Nota</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="favs-body"></tbody>
+        </table>
+        <div id="favs-empty" class="empty-state" style="display:none">
+          <div class="empty-icon">⭐</div>
+          <div class="empty-msg">Sem favoritos ainda</div>
+          <div class="empty-sub">Clique na estrela de qualquer jogo para favoritar.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLATINAS VIEW -->
+    <div class="view" id="view-platinas">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Platinas / 100%</div>
+          <div class="page-subtitle">Conquistas completas</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Jogo</th>
+              <th>Plataforma</th>
+              <th>Horas</th>
+              <th>Nota</th>
+              <th>Desenvolvedor</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="plat-body"></tbody>
+        </table>
+        <div id="plat-empty" class="empty-state" style="display:none">
+          <div class="empty-icon">🏆</div>
+          <div class="empty-msg">Nenhuma platina ainda</div>
+          <div class="empty-sub">Marque "Platina / 100%" ao adicionar ou editar um jogo.</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══ MODAL FORM ══ -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Adicionar Jogo</div>
+      <button class="modal-close" aria-label="Fechar" onclick="fecharModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <!-- 1 -->
+        <div class="form-group form-full">
+          <label class="form-label" for="f-nome">Nome do Jogo *</label>
+          <input class="form-input" id="f-nome" type="text" placeholder="Ex: The Last of Us Part II" maxlength="100">
+        </div>
+        <!-- 2 -->
+        <div class="form-group">
+          <label class="form-label" for="f-plataforma">Plataforma *</label>
+          <select class="form-select" id="f-plataforma">
+            <option value="">Selecione…</option>
+            <option>PC</option>
+            <option>PS5</option>
+            <option>PS4</option>
+            <option>PS3</option>
+            <option>Xbox Series X</option>
+            <option>Xbox One</option>
+            <option>Nintendo Switch</option>
+            <option>Mobile</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <!-- 3 -->
+        <div class="form-group">
+          <label class="form-label" for="f-genero">Gênero</label>
+          <input class="form-input" id="f-genero" type="text" placeholder="Ex: RPG, Ação, FPS…" maxlength="50">
+        </div>
+        <!-- 4 -->
+        <div class="form-group">
+          <label class="form-label" for="f-horas">Horas Jogadas</label>
+          <input class="form-input" id="f-horas" type="number" min="0" max="99999" placeholder="0">
+        </div>
+        <!-- 5 -->
+        <div class="form-group">
+          <label class="form-label" for="f-status">Status *</label>
+          <select class="form-select" id="f-status">
+            <option value="wishlist">Wishlist</option>
+            <option value="jogando">Jogando</option>
+            <option value="pausado">Pausado</option>
+            <option value="zerado">Zerado</option>
+          </select>
+        </div>
+        <!-- 6 -->
+        <div class="form-group">
+          <label class="form-label" for="f-nota">Nota (0–10)</label>
+          <input class="form-input" id="f-nota" type="number" min="0" max="10" step="0.5" placeholder="0–10">
+        </div>
+        <!-- 7 -->
+        <div class="form-group">
+          <label class="form-label" for="f-dev">Desenvolvedor</label>
+          <input class="form-input" id="f-dev" type="text" placeholder="Ex: Naughty Dog" maxlength="80">
+        </div>
+        <!-- 8 -->
+        <div class="form-group">
+          <label class="form-label" for="f-pub">Publicadora</label>
+          <input class="form-input" id="f-pub" type="text" placeholder="Ex: Sony Interactive" maxlength="80">
+        </div>
+        <!-- 9 -->
+        <div class="form-group">
+          <label class="form-label" for="f-ano">Ano de Lançamento</label>
+          <input class="form-input" id="f-ano" type="number" min="1970" max="2030" placeholder="2024">
+        </div>
+        <!-- 10 -->
+        <div class="form-group">
+          <label class="form-label" for="f-inicio">Data de Início</label>
+          <input class="form-input" id="f-inicio" type="date">
+        </div>
+        <!-- 11 -->
+        <div class="form-group form-full">
+          <label class="form-label" for="f-anotacoes">Anotações / Review</label>
+          <textarea class="form-textarea" id="f-anotacoes" placeholder="Comentários pessoais sobre o jogo…" maxlength="500"></textarea>
+        </div>
+        <!-- 12 extras -->
+        <div class="form-group form-full">
+          <span class="form-label">Opções</span>
+          <div class="form-checkbox-wrap">
+            <label class="check-label"><input type="checkbox" id="f-favorito"> ⭐ Favorito</label>
+            <label class="check-label"><input type="checkbox" id="f-platina"> 🏆 Platina / 100%</label>
+            <label class="check-label"><input type="checkbox" id="f-online"> 🌐 Multiplayer/Online</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarJogo()">Salvar Jogo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONFIRM DIALOG ══ -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-label="Remover jogo?">
+    <div class="confirm-icon">🗑️</div>
+    <div class="confirm-msg">Remover jogo?</div>
+    <div class="confirm-sub" id="confirm-sub"></div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" onclick="fecharConfirm()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmarDelete()">Remover</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOASTS ══ -->
+<div class="toast-area" id="toast-area" role="status"></div>
+
+<script>
+/* ══════════════════════════════════════════════════
+   MODEL  (entidade Jogo — 12 atributos)
+   ══════════════════════════════════════════════════ */
+const memoria = {
+  ler()        { try { return JSON.parse(localStorage.getItem('gv_jogos') || '[]'); } catch { return []; } },
+  gravar(lista){ try { localStorage.setItem('gv_jogos', JSON.stringify(lista)); } catch { /* sem armazenamento: vale até fechar */ } },
+};
+let jogos = memoria.ler();
+let editId = null;
+let deleteId = null;
+let _filtroStatus = '';
+
+const salvar = () => memoria.gravar(jogos);
+
+function gerarId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+/* ══════════════════════════════════════════════════
+   CRUD — DAO (persistência localStorage)
+   ══════════════════════════════════════════════════ */
+const JogoDAO = {
+  inserir(jogo)   { jogos.push(jogo); salvar(); },
+  atualizar(jogo) { const i = jogos.findIndex(j => j.id === jogo.id); if (i >= 0) { jogos[i] = jogo; salvar(); } },
+  deletar(id)     { jogos = jogos.filter(j => j.id !== id); salvar(); },
+  buscarPorId(id) { return jogos.find(j => j.id === id) || null; },
+  buscarTodos()   { return [...jogos]; },
+  buscarFavoritos(){ return jogos.filter(j => j.favorito); },
+  buscarPlatinas() { return jogos.filter(j => j.platina); },
+};
+
+/* ══════════════════════════════════════════════════
+   NAVIGATION
+   ══════════════════════════════════════════════════ */
+function navigate(view) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+  event?.currentTarget?.classList.add('active');
+
+  if (view === 'lista')      renderTabela();
+  if (view === 'favoritos')  renderFavs();
+  if (view === 'platinas')   renderPlatinas();
+  if (view === 'dashboard')  renderDash();
+}
+
+function filtroRapido(campo, valor) {
+  navigate('lista');
+  document.getElementById('filter-status').value = valor;
+  renderTabela();
+}
+
+/* ══════════════════════════════════════════════════
+   HELPERS
+   ══════════════════════════════════════════════════ */
+function statusBadge(s) {
+  const map = { zerado:'Zerado', jogando:'Jogando', pausado:'Pausado', wishlist:'Wishlist' };
+  return `<span class="status-badge status-${s}">${map[s] || s}</span>`;
+}
+
+function stars(n) {
+  if (!n) return '<span style="color:var(--muted)">—</span>';
+  const full = Math.round(n / 2);
+  return '<span class="rating-stars">' + '★'.repeat(full) + '☆'.repeat(5 - full) + '</span> <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">' + n + '</span>';
+}
+
+function platTag(p) {
+  return p ? '<span class="platina-badge">🏆 Platina</span>' : '—';
+}
+
+function rowActions(id, view) {
+  return `<div class="actions">
+    <button class="btn btn-ghost btn-sm" aria-label="Editar" onclick="editarJogo('${id}')">✏️</button>
+    <button class="btn btn-danger btn-sm" aria-label="Remover" onclick="pedirDelete('${id}')">🗑️</button>
+  </div>`;
+}
+
+function favBtn(jogo) {
+  return `<button type="button" class="fav-star ${jogo.favorito ? '' : 'off'}" aria-label="Favorito: ${esc(jogo.nome)}" aria-pressed="${jogo.favorito}" onclick="toggleFav('${jogo.id}')">${jogo.favorito ? '★' : '☆'}</button>`;
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER — Tabela principal
+   ══════════════════════════════════════════════════ */
+function renderTabela() {
+  const q   = document.getElementById('search-input').value.toLowerCase();
+  const st  = document.getElementById('filter-status').value;
+  const plt = document.getElementById('filter-plataforma').value;
+
+  let lista = JogoDAO.buscarTodos().filter(j => {
+    const matchQ  = !q  || j.nome.toLowerCase().includes(q) || (j.genero||'').toLowerCase().includes(q) || (j.dev||'').toLowerCase().includes(q);
+    const matchSt = !st  || j.status === st;
+    const matchPl = !plt || j.plataforma.startsWith(plt);
+    return matchQ && matchSt && matchPl;
+  });
+
+  document.getElementById('lista-count').textContent = lista.length + ' jogo' + (lista.length !== 1 ? 's' : '');
+
+  const tbody = document.getElementById('tabela-body');
+  if (lista.length === 0) {
+    tbody.innerHTML = '';
+    document.getElementById('tabela-empty').style.display = '';
+    return;
+  }
+  document.getElementById('tabela-empty').style.display = 'none';
+
+  tbody.innerHTML = lista.map(j => `
+    <tr>
+      <td>${favBtn(j)}</td>
+      <td><div class="game-name">${esc(j.nome)}</div><div class="game-genre">${esc(j.genero||'')}</div></td>
+      <td><span class="platform-tag">${esc(j.plataforma)}</span></td>
+      <td><span class="hours-cell">${j.horas || 0}h</span></td>
+      <td>${stars(j.nota)}</td>
+      <td>${statusBadge(j.status)}</td>
+      <td>${platTag(j.platina)}</td>
+      <td><span style="font-family:var(--mono);font-size:12px;color:var(--muted)">${j.ano || '—'}</span></td>
+      <td>${rowActions(j.id)}</td>
+    </tr>`).join('');
+
+  renderDash();
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER — Favoritos
+   ══════════════════════════════════════════════════ */
+function renderFavs() {
+  const lista = JogoDAO.buscarFavoritos();
+  const tbody = document.getElementById('favs-body');
+  document.getElementById('favs-empty').style.display = lista.length ? 'none' : '';
+  tbody.innerHTML = lista.map(j => `
+    <tr>
+      <td><div class="game-name">${esc(j.nome)}</div><div class="game-genre">${esc(j.genero||'')}</div></td>
+      <td><span class="platform-tag">${esc(j.plataforma)}</span></td>
+      <td><span class="hours-cell">${j.horas || 0}h</span></td>
+      <td>${stars(j.nota)}</td>
+      <td>${statusBadge(j.status)}</td>
+      <td>${rowActions(j.id)}</td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER — Platinas
+   ══════════════════════════════════════════════════ */
+function renderPlatinas() {
+  const lista = JogoDAO.buscarPlatinas();
+  const tbody = document.getElementById('plat-body');
+  document.getElementById('plat-empty').style.display = lista.length ? 'none' : '';
+  tbody.innerHTML = lista.map(j => `
+    <tr>
+      <td><div class="game-name">${esc(j.nome)}</div><div class="game-genre">${esc(j.genero||'')}</div></td>
+      <td><span class="platform-tag">${esc(j.plataforma)}</span></td>
+      <td><span class="hours-cell">${j.horas || 0}h</span></td>
+      <td>${stars(j.nota)}</td>
+      <td style="color:var(--muted);font-size:12px">${esc(j.dev||'—')}</td>
+      <td>${rowActions(j.id)}</td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   RENDER — Dashboard
+   ══════════════════════════════════════════════════ */
+function renderDash() {
+  const all = JogoDAO.buscarTodos();
+  const total    = all.length;
+  const zerados  = all.filter(j => j.status === 'zerado').length;
+  const jogando  = all.filter(j => j.status === 'jogando').length;
+  const platinas = all.filter(j => j.platina).length;
+  const horas    = all.reduce((s, j) => s + (Number(j.horas) || 0), 0);
+  const favs     = all.filter(j => j.favorito).length;
+
+  setText('d-total', total);
+  setText('d-zerados', zerados);
+  setText('d-jogando', jogando);
+  setText('d-platinas', platinas);
+  setText('d-horas', horas + 'h');
+  setText('d-favs', favs);
+  setText('h-total', total);
+  setText('h-zerados', zerados);
+  setText('h-horas', horas + 'h');
+
+  // Recentes
+  const rec = [...all].slice(-5).reverse();
+  const cont = document.getElementById('dash-recentes');
+  if (!rec.length) {
+    cont.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px 0">Nenhum jogo cadastrado ainda. <button class="btn btn-primary btn-sm" onclick="abrirModal()" style="margin-left:8px">Adicionar</button></div>';
+    return;
+  }
+  cont.innerHTML = rec.map(j => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="font-size:22px">🎮</span>
+        <div>
+          <div style="font-weight:600;font-size:13px">${esc(j.nome)}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc(j.plataforma)} · ${j.horas||0}h</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${statusBadge(j.status)}
+        ${j.platina ? '<span class="platina-badge">🏆</span>' : ''}
+      </div>
+    </div>`).join('');
+}
+
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/* ══════════════════════════════════════════════════
+   MODAL — Abrir / Fechar / Salvar
+   ══════════════════════════════════════════════════ */
+function abrirModal(id = null) {
+  editId = id;
+  document.getElementById('modal-title').textContent = id ? 'Editar Jogo' : 'Adicionar Jogo';
+  limparForm();
+  if (id) {
+    const j = JogoDAO.buscarPorId(id);
+    if (j) preencherForm(j);
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('f-nome').focus();
+}
+
+function fecharModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editId = null;
+}
+
+function limparForm() {
+  ['f-nome','f-genero','f-dev','f-pub','f-anotacoes'].forEach(id => document.getElementById(id).value = '');
+  ['f-horas','f-nota','f-ano'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-inicio').value = '';
+  document.getElementById('f-plataforma').value = '';
+  document.getElementById('f-status').value = 'wishlist';
+  document.getElementById('f-favorito').checked = false;
+  document.getElementById('f-platina').checked = false;
+  document.getElementById('f-online').checked = false;
+}
+
+function preencherForm(j) {
+  document.getElementById('f-nome').value      = j.nome || '';
+  document.getElementById('f-plataforma').value = j.plataforma || '';
+  document.getElementById('f-genero').value    = j.genero || '';
+  document.getElementById('f-horas').value     = j.horas || '';
+  document.getElementById('f-status').value    = j.status || 'wishlist';
+  document.getElementById('f-nota').value      = j.nota || '';
+  document.getElementById('f-dev').value       = j.dev || '';
+  document.getElementById('f-pub').value       = j.pub || '';
+  document.getElementById('f-ano').value       = j.ano || '';
+  document.getElementById('f-inicio').value    = j.inicio || '';
+  document.getElementById('f-anotacoes').value = j.anotacoes || '';
+  document.getElementById('f-favorito').checked = !!j.favorito;
+  document.getElementById('f-platina').checked  = !!j.platina;
+  document.getElementById('f-online').checked   = !!j.online;
+}
+
+function salvarJogo() {
+  const nome = document.getElementById('f-nome').value.trim();
+  const plat = document.getElementById('f-plataforma').value;
+  if (!nome) { toast('Informe o nome do jogo.', true); return; }
+  if (!plat) { toast('Selecione a plataforma.', true); return; }
+
+  const jogo = {
+    id:        editId || gerarId(),
+    nome,
+    plataforma: plat,
+    genero:    document.getElementById('f-genero').value.trim(),
+    horas:     Number(document.getElementById('f-horas').value) || 0,
+    status:    document.getElementById('f-status').value,
+    nota:      Number(document.getElementById('f-nota').value) || null,
+    dev:       document.getElementById('f-dev').value.trim(),
+    pub:       document.getElementById('f-pub').value.trim(),
+    ano:       Number(document.getElementById('f-ano').value) || null,
+    inicio:    document.getElementById('f-inicio').value,
+    anotacoes: document.getElementById('f-anotacoes').value.trim(),
+    favorito:  document.getElementById('f-favorito').checked,
+    platina:   document.getElementById('f-platina').checked,
+    online:    document.getElementById('f-online').checked,
+  };
+
+  if (editId) { JogoDAO.atualizar(jogo); toast('Jogo atualizado!'); }
+  else        { JogoDAO.inserir(jogo);   toast('Jogo adicionado!'); }
+
+  fecharModal();
+  renderTabela();
+  renderDash();
+}
+
+/* ══════════════════════════════════════════════════
+   DELETE
+   ══════════════════════════════════════════════════ */
+function pedirDelete(id) {
+  deleteId = id;
+  const j = JogoDAO.buscarPorId(id);
+  document.getElementById('confirm-sub').textContent = j ? `"${j.nome}" será removido permanentemente.` : '';
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function fecharConfirm() {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  deleteId = null;
+}
+function confirmarDelete() {
+  if (!deleteId) return;
+  JogoDAO.deletar(deleteId);
+  fecharConfirm();
+  toast('Jogo removido.');
+  renderTabela();
+  renderFavs();
+  renderPlatinas();
+  renderDash();
+}
+
+/* ══════════════════════════════════════════════════
+   TOGGLE FAVORITO
+   ══════════════════════════════════════════════════ */
+function toggleFav(id) {
+  const j = JogoDAO.buscarPorId(id);
+  if (j) { j.favorito = !j.favorito; JogoDAO.atualizar(j); }
+  renderTabela();
+  renderFavs();
+  renderDash();
+}
+
+/* ══════════════════════════════════════════════════
+   EDITAR
+   ══════════════════════════════════════════════════ */
+function editarJogo(id) { abrirModal(id); }
+
+/* ══════════════════════════════════════════════════
+   TOAST
+   ══════════════════════════════════════════════════ */
+function toast(msg, err = false) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (err ? ' error' : '');
+  el.textContent = msg;
+  document.getElementById('toast-area').appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+/* ══════════════════════════════════════════════════
+   ESCAPE XSS
+   ══════════════════════════════════════════════════ */
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ══════════════════════════════════════════════════
+   SEED DATA — jogos de exemplo
+   ══════════════════════════════════════════════════ */
+if (jogos.length === 0) {
+  [
+    { id: gerarId(), nome: 'Forza Horizon 5', plataforma: 'Xbox Series X', genero: 'Corrida', horas: 31, status: 'pausado', nota: 8, dev: 'Playground Games', pub: 'Xbox Game Studios', ano: 2021, inicio: '', anotacoes: '', favorito: false, platina: false, online: true },
+    { id: gerarId(), nome: 'Stardew Valley', plataforma: 'PC', genero: 'Simulação', horas: 64, status: 'jogando', nota: 9, dev: 'ConcernedApe', pub: 'ConcernedApe', ano: 2016, inicio: '', anotacoes: '', favorito: false, platina: false, online: true },
+    { id: gerarId(), nome: 'Celeste', plataforma: 'Nintendo Switch', genero: 'Plataforma', horas: 18, status: 'zerado', nota: 9.5, dev: 'Maddy Makes Games', pub: 'Maddy Makes Games', ano: 2018, inicio: '', anotacoes: '', favorito: true, platina: true, online: false },
+    { id: gerarId(), nome: 'God of War', plataforma: 'PS4', genero: 'Ação/Aventura', horas: 37, status: 'zerado', nota: 9.5, dev: 'Santa Monica Studio', pub: 'Sony Interactive', ano: 2018, inicio: '', anotacoes: '', favorito: false, platina: true, online: false },
+    { id: gerarId(), nome: 'Hades', plataforma: 'PC', genero: 'Roguelike', horas: 0, status: 'wishlist', nota: null, dev: 'Supergiant Games', pub: 'Supergiant Games', ano: 2020, inicio: '', anotacoes: '', favorito: false, platina: false, online: false },
+    { id: gerarId(), nome: 'The Last of Us Part II', plataforma: 'PS5', genero: 'Ação/Aventura', horas: 28, status: 'zerado', nota: 10, dev: 'Naughty Dog', pub: 'Sony Interactive', ano: 2020, inicio: '', anotacoes: '', favorito: true, platina: true, online: false },
+    { id: gerarId(), nome: 'Elden Ring', plataforma: 'PC', genero: 'RPG/Souls', horas: 95, status: 'zerado', nota: 10, dev: 'FromSoftware', pub: 'Bandai Namco', ano: 2022, inicio: '', anotacoes: '', favorito: true, platina: false, online: true },
+    { id: gerarId(), nome: 'Hollow Knight', plataforma: 'PC', genero: 'Metroidvania', horas: 42, status: 'jogando', nota: 9, dev: 'Team Cherry', pub: 'Team Cherry', ano: 2017, inicio: '', anotacoes: '', favorito: false, platina: false, online: false },
+  ].forEach(j => JogoDAO.inserir(j));
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+   ══════════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const aberto = document.querySelector('.modal-overlay.open, .confirm-overlay.open');
+  fecharConfirm();
+  fecharModal();
+  // Dentro do portfólio, Esc sem nada aberto fecha a janela do protótipo.
+  if (!aberto && parent !== window) parent.postMessage('fechar', '*');
+});
+renderDash();
+</script>
+</body>
+</html>
